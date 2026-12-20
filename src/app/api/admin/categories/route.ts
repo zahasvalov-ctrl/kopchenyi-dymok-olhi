@@ -1,0 +1,7 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
+export async function GET() { try { await requireAdmin(); return NextResponse.json({ categories: await prisma.category.findMany({ orderBy: { sortOrder: "asc" } }) }); } catch { return NextResponse.json({ error: "Доступ запрещён" }, { status: 403 }); } }
+export async function POST(request: Request) { try { await requireAdmin(); const { name, slug, sortOrder } = await request.json(); return NextResponse.json({ category: await prisma.category.create({ data: { name, slug, sortOrder: Number(sortOrder || 0) } }) }); } catch { return NextResponse.json({ error: "Не удалось добавить категорию" }, { status: 400 }); } }
+export async function PATCH(request: Request) { try { await requireAdmin(); const { id, name, slug, sortOrder } = await request.json(); return NextResponse.json({ category: await prisma.category.update({ where: { id }, data: { name, slug, sortOrder: Number(sortOrder || 0) } }) }); } catch { return NextResponse.json({ error: "Не удалось обновить категорию" }, { status: 400 }); } }
+export async function DELETE(request: Request) { try { await requireAdmin(); const id = new URL(request.url).searchParams.get("id"); if (!id) throw new Error(); await prisma.category.delete({ where: { id } }); return NextResponse.json({ ok: true }); } catch { return NextResponse.json({ error: "Удалите товары этой категории перед удалением" }, { status: 400 }); } }
