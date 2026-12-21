@@ -36,7 +36,7 @@ async function main() {
     { name: "Подарочный набор «Дымный вечер»", slug: "podarochnyi-nabor-dymnyi-vecher", categoryId: cat.nabory, price: 1890, unit: "за 1 шт", isFeatured: true, description: "Грудинка, сыр косичка, колбаски и скумбрия в крафтовой коробке с лентой.", composition: "Состав набора может меняться по сезону. Уточняйте наличие у менеджера.", imageUrl: image("1601050690597-df0568f70950") },
     { name: "Ребрышки свиные BBQ", slug: "rebyshki-svinye-bbq", categoryId: cat.myaso, price: 890, unit: "за 1 кг", isFeatured: false, description: "Мясистые рёбрышки с домашней глазировкой и мягким ароматом кострового дыма.", composition: "Свинина, соль, перец, соус BBQ. Ольховая щепа.", imageUrl: image("1544025162-d76694265947") },
   ];
-  for (const product of products) await prisma.product.upsert({ where: { slug: product.slug }, update: product, create: product });
+  for (const product of products) await prisma.product.upsert({ where: { slug: product.slug }, update: { ...product, imageUrl: undefined }, create: product });
   console.log(`Готово: администратор ${phone}, категорий ${categories.length}, товаров ${products.length}`);
 }
 
