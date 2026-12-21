@@ -30,7 +30,7 @@
 1. В аккаунте Gmail включите двухэтапную аутентификацию.
 2. Google Account → Security → App passwords → создайте пароль для приложения.
 3. Заполните `SMTP_USER`, `SMTP_PASSWORD`, оставьте `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`.
-4. Получатель — `ADMIN_EMAIL=zaha.svalov@gmail.com`.
+4. Получатель писем — `ADMIN_EMAIL=...`. Публичный email в подвале задаётся отдельно через `NEXT_PUBLIC_CONTACT_EMAIL`.
 
 Если SMTP недоступен, заказ всё равно сохраняется в БД; ошибка письма пишется в серверный лог.
 
