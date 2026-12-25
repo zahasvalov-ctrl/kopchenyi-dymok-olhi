@@ -1,10 +1,32 @@
 import nodemailer from "nodemailer";
 import type { Order, OrderItem } from "@prisma/client";
-import { deliveryLabels, rubles } from "./format";
+import { deliveryLabels } from "./format";
+import { serializeLine } from "./order-lines";
+import { describeLine, formatMoney } from "./weight";
 
 export async function sendOrderEmail(order: Order & { items: OrderItem[] }) {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASSWORD || !process.env.ADMIN_EMAIL) { console.warn("Письмо не отправлено: настройте SMTP_USER, SMTP_PASSWORD и ADMIN_EMAIL"); return; }
-  const transporter = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.gmail.com", port: Number(process.env.SMTP_PORT || 465), secure: process.env.SMTP_SECURE !== "false", auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } });
-  const rows = order.items.map((item) => `<tr><td style="padding:12px;border-bottom:1px solid #eadfce">${item.productName}</td><td style="padding:12px;border-bottom:1px solid #eadfce">${item.quantity} ${item.unit}</td><td style="padding:12px;border-bottom:1px solid #eadfce;text-align:right">${rubles(Number(item.priceAtOrder) * item.quantity)}</td></tr>`).join("");
-  await transporter.sendMail({ from: `Копченый Дымок Ольхи <${process.env.SMTP_USER}>`, to: process.env.ADMIN_EMAIL, subject: `[Копченый Дымок Ольхи] Новый заказ ${order.orderNumber}`, html: `<div style="font-family:Arial,sans-serif;max-width:650px;margin:auto;color:#29231f"><div style="background:#1c1917;color:#fff;padding:28px;border-radius:18px 18px 0 0"><h1 style="margin:0;color:#fbbf24">Новый заказ ${order.orderNumber}</h1><p style="margin-bottom:0">Копченый Дымок Ольхи</p></div><div style="padding:24px;background:#faf7f2"><h2>Контакты клиента</h2><p><b>${order.customerName}</b><br/><a href="tel:+${order.customerPhone}">+${order.customerPhone}</a></p><p><b>Способ получения:</b> ${deliveryLabels[order.deliveryMethod]}${order.deliveryAddress ? `<br/>${order.deliveryAddress}` : ""}</p>${order.comment ? `<p><b>Комментарий:</b> ${order.comment}</p>` : ""}<table style="border-collapse:collapse;width:100%;background:white"><thead><tr><th style="padding:12px;text-align:left">Позиция</th><th style="padding:12px;text-align:left">Количество</th><th style="padding:12px;text-align:right">Сумма</th></tr></thead><tbody>${rows}</tbody></table><h2 style="text-align:right;color:#b45309">Итого: ${rubles(Number(order.totalAmount))}</h2></div></div>` });
+  const { SMTP_USER, SMTP_PASSWORD, ADMIN_EMAIL } = process.env;
+  if (!SMTP_USER || !SMTP_PASSWORD || !ADMIN_EMAIL) return;
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: process.env.SMTP_SECURE !== "false",
+    auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
+  });
+  const text = [
+    `Заказ ${order.orderNumber}`,
+    `${order.customerName}, +${order.customerPhone}`,
+    [deliveryLabels[order.deliveryMethod], order.deliveryAddress].filter(Boolean).join(": "),
+    order.comment,
+    ...order.items.map((item) => describeLine(serializeLine(item))),
+    `Итого: ${formatMoney(Number(order.totalAmount))}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  await transporter.sendMail({
+    from: `Копченый Дымок Ольхи <${SMTP_USER}>`,
+    to: ADMIN_EMAIL,
+    subject: `Копченый Дымок Ольхи — заказ ${order.orderNumber}`,
+    text,
+  });
 }

@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getProducts } from "@/lib/catalog";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const q = searchParams.get("q")?.trim(); const category = searchParams.get("category"); const sort = searchParams.get("sort") || "popular";
-  const products = await prisma.product.findMany({ where: { ...(category ? { category: { slug: category } } : {}), ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : {}) }, include: { category: true }, orderBy: sort === "cheap" ? { price: "asc" } : sort === "expensive" ? { price: "desc" } : [{ isFeatured: "desc" }, { createdAt: "desc" }] });
-  return NextResponse.json({ products: products.map((p) => ({ ...p, price: Number(p.price) })) });
+  const q = searchParams.get("q")?.trim().toLowerCase();
+  const category = searchParams.get("category");
+  const sort = searchParams.get("sort");
+  const products = (await getProducts()).filter(
+    (p) =>
+      (!category || p.category.slug === category) &&
+      (!q || `${p.name} ${p.description}`.toLowerCase().includes(q)),
+  );
+  if (sort === "cheap") products.sort((a, b) => a.price - b.price);
+  if (sort === "expensive") products.sort((a, b) => b.price - a.price);
+  return NextResponse.json({ products });
 }

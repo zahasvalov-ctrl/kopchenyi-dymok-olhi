@@ -1,33 +1,129 @@
-import { prisma } from "@/lib/prisma";
+import { ArrowDown, Clock3, Leaf, PackageCheck, Sparkles } from "lucide-react";
 import { Catalog } from "@/components/Catalog";
-import { ArrowDown, Check, Leaf, PackageCheck, Sparkles } from "lucide-react";
+import { ContactLinks } from "@/components/ContactLinks";
+import { getCatalog } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
+const benefits = [
+  { icon: Sparkles, title: "Свежие партии", detail: "Готовим под заказ" },
+  { icon: Leaf, title: "Без жидкого дыма", detail: "Только натуральная щепа" },
+  { icon: PackageCheck, title: "Бережная упаковка", detail: "Доставим целым и свежим" },
+];
+
 export default async function HomePage() {
-  const [products, categories] = await Promise.all([
-    prisma.product.findMany({ include: { category: true }, orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }] }),
-    prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
-  ]);
-  const serialized = products.map((p) => ({ ...p, price: Number(p.price) }));
+  const { products, categories } = await getCatalog();
+
   return (
     <>
       <section className="relative overflow-hidden bg-ink text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(180,83,9,.42),transparent_32%),radial-gradient(circle_at_20%_100%,rgba(217,119,6,.18),transparent_35%)]" />
-        <div className="container-wide relative grid min-h-[620px] items-center gap-12 py-20 lg:grid-cols-[1.05fr_.95fr]">
+        <div className="container-wide relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20">
           <div>
-            <p className="eyebrow text-amber">Натуральное копчение с 2018 года</p>
-            <h1 className="mt-5 max-w-3xl font-display text-6xl font-semibold leading-[.93] sm:text-8xl">Вкус, который начинается <span className="text-amber">с дыма</span></h1>
-            <p className="mt-7 max-w-xl text-base leading-7 text-stone-300 sm:text-lg">Мясо, рыба, сыры и колбасы, приготовленные на настоящей ольховой щепе. Без жидкого дыма. Только свежие партии и честный вкус.</p>
-            <div className="mt-9 flex flex-wrap gap-3"><a href="#catalog" className="btn-primary">Выбрать вкусности <ArrowDown size={17} /></a><a href="#about" className="rounded-full border border-stone-700 px-5 py-3 font-bold text-stone-200 hover:border-amber hover:text-amber">Как мы коптим</a></div>
-            <div className="mt-14 flex gap-8 border-t border-stone-700 pt-7"><div><b className="block text-2xl text-amber">100%</b><span className="text-xs text-stone-400">натуральный дым</span></div><div><b className="block text-2xl text-amber">24 ч</b><span className="text-xs text-stone-400">на свежую партию</span></div><div><b className="block text-2xl text-amber">7 лет</b><span className="text-xs text-stone-400">любви к делу</span></div></div>
+            <p className="text-[11px] font-extrabold uppercase tracking-widest text-orange-300 sm:text-sm">
+              Натуральное копчение с 2018 года
+            </p>
+            <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.75rem,12vw,5.5rem)] font-semibold leading-[.98] lg:text-[clamp(4rem,7vw,5.5rem)]">
+              Вкус, который начинается <span className="whitespace-nowrap text-amber">с дыма</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-stone-300 sm:text-lg">
+              Коптим мясо, рыбу и колбасы на ольховой щепе. Готовим небольшими партиями, чтобы к вашему столу
+              всё приехало свежим.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#catalog" className="btn-primary">
+                Выбрать вкусности <ArrowDown size={17} aria-hidden="true" />
+              </a>
+              <a
+                href="#about"
+                className="rounded-full border border-stone-600 px-5 py-3 font-bold text-stone-200 hover:border-amber hover:text-amber"
+              >
+                Как мы коптим
+              </a>
+            </div>
+            <div className="mt-9 flex gap-6 border-t border-stone-700 pt-6 sm:gap-12">
+              <div>
+                <b className="block text-2xl text-amber">100%</b>
+                <span className="text-sm text-stone-300">натуральный дым</span>
+              </div>
+              <div>
+                <b className="block text-2xl text-amber">24 ч</b>
+                <span className="text-sm text-stone-300">на свежую партию</span>
+              </div>
+            </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[480px]"><div className="absolute -inset-6 rounded-[3rem] border border-amber/20" /><div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-[url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85')] bg-cover bg-center shadow-2xl"><div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" /><div className="absolute bottom-7 left-7"><p className="font-display text-4xl">Тёплый дым.<br /><span className="text-amber">Настоящий вкус.</span></p></div></div><div className="absolute -bottom-7 -left-7 rounded-2xl bg-parchment p-4 text-ink shadow-xl"><Leaf className="mb-2 text-ember" /><p className="text-xs font-extrabold uppercase tracking-wider">Только ольха</p><p className="mt-1 text-xs text-stone-500">чистый аромат</p></div></div>
+          <div className="relative mx-auto w-full max-w-[600px] px-3 lg:max-w-[480px]">
+            <div className="absolute inset-x-0 -inset-y-3 rounded-[2.75rem] border border-amber/30" />
+            <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-stone-800 bg-[url('/ribs.webp')] bg-cover bg-center shadow-2xl lg:aspect-[4/5]">
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
+              <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-parchment px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-ink">
+                <Leaf size={17} className="text-ember" aria-hidden="true" /> Только ольха
+              </div>
+              <p className="absolute bottom-5 left-5 font-display text-2xl sm:bottom-7 sm:left-7 sm:text-4xl">
+                Тёплый дым.
+                <br />
+                <span className="text-orange-300">Настоящий вкус.</span>
+              </p>
+            </div>
+          </div>
         </div>
       </section>
-      <div className="border-b border-stone-200 bg-[#f2eadf]"><div className="container-wide grid gap-5 py-6 sm:grid-cols-3"><div className="flex items-center gap-3"><Sparkles className="text-ember" /><span><b className="block">Свежие партии</b><small className="text-stone-500">Готовим под заказ</small></span></div><div className="flex items-center gap-3"><Leaf className="text-ember" /><span><b className="block">Без жидкого дыма</b><small className="text-stone-500">Только натуральная щепа</small></span></div><div className="flex items-center gap-3"><PackageCheck className="text-ember" /><span><b className="block">Бережная упаковка</b><small className="text-stone-500">Доставим целым и свежим</small></span></div></div></div>
-      <Catalog initialProducts={serialized} initialCategories={categories} />
-      <section id="about" className="container-wide mb-20 grid gap-8 rounded-[2rem] bg-[#eadcca] p-8 md:grid-cols-2 md:p-14"><div><p className="eyebrow">Наша философия</p><h2 className="mt-3 font-display text-5xl leading-none">Коптим не ради дыма.<br /><span className="text-ember">Коптим ради вкуса.</span></h2></div><div className="space-y-4 text-sm leading-7 text-stone-700"><p>Мы выбираем продукты у проверенных поставщиков, солим вручную и не торопим процесс. Ольховая щепа даёт мягкий, узнаваемый аромат, а небольшие партии позволяют следить за каждым кусочком.</p><p className="flex items-start gap-2"><Check className="mt-1 shrink-0 text-ember" size={18} />Принимаем заказы ежедневно с 09:00 до 20:00</p><p className="flex items-start gap-2"><Check className="mt-1 shrink-0 text-ember" size={18} />Подскажем, что выбрать к ужину или в подарок</p></div></section>
+
+      <div className="border-b border-stone-200 bg-[#f2eadf]">
+        <div className="container-wide grid gap-5 py-6 sm:grid-cols-3">
+          {benefits.map(({ icon: Icon, title, detail }) => (
+            <div key={title} className="flex items-center gap-3">
+              <Icon className="shrink-0 text-ember" aria-hidden="true" />
+              <span>
+                <b className="block">{title}</b>
+                <small className="text-stone-600">{detail}</small>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <Catalog initialProducts={products} initialCategories={categories} />
+
+      <section
+        id="about"
+        className="container-wide grid items-center gap-6 rounded-[2rem] bg-[#eadcca] p-6 sm:p-10 md:grid-cols-2 lg:p-14"
+      >
+        <div>
+          <p className="eyebrow">Наша философия</p>
+          <h2 className="mt-3 font-display text-4xl leading-none sm:text-5xl">
+            Натуральное копчение <span className="whitespace-nowrap text-ember">с 2018 года</span>
+          </h2>
+        </div>
+        <div className="space-y-3 leading-7 text-stone-700">
+          <p>
+            Мы выбираем мясо и рыбу у проверенных поставщиков, солим вручную и даём продуктам время впитать
+            аромат ольхи.
+          </p>
+          <p>
+            Ольховая щепа даёт мягкий дым, который подчёркивает вкус мяса и рыбы. Коптим небольшими партиями,
+            чтобы следить за каждым кусочком.
+          </p>
+        </div>
+      </section>
+
+      <section id="contacts" aria-labelledby="contacts-title" className="container-wide mt-14 sm:mt-20">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="contacts-title" className="font-display text-5xl font-semibold sm:text-6xl">
+              Контакты
+            </h2>
+            <p className="mt-3 text-stone-600">
+              Подскажем, что выбрать к ужину или в подарок, и примем заказ.
+            </p>
+          </div>
+          <p className="flex items-center gap-2 text-sm font-bold text-ember">
+            <Clock3 size={17} aria-hidden="true" />
+            {process.env.NEXT_PUBLIC_WORKING_HOURS || "Ежедневно, 09:00–20:00"}
+          </p>
+        </div>
+        <ContactLinks variant="section" />
+      </section>
     </>
   );
 }

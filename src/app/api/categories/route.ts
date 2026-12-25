@@ -1,3 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-export async function GET() { return NextResponse.json({ categories: await prisma.category.findMany({ orderBy: { sortOrder: "asc" } }) }); }
+import { getCatalog } from "@/lib/catalog";
+export async function GET() {
+  const { categories } = await getCatalog();
+  return NextResponse.json({ categories });
+}

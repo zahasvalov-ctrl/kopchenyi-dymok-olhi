@@ -1,4 +1,21 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
-export async function GET(request: Request) { const user = await getSessionUser(); if (!user) return NextResponse.json({ error: "Требуется вход" }, { status: 401 }); const id = new URL(request.url).searchParams.get("orderId"); if (!id) return NextResponse.json({ error: "Не указан заказ" }, { status: 400 }); const order = await prisma.order.findFirst({ where: { id, userId: user.id }, include: { items: true } }); if (!order) return NextResponse.json({ error: "Заказ не найден" }, { status: 404 }); const products = await prisma.product.findMany({ where: { id: { in: order.items.flatMap((i) => i.productId ? [i.productId] : []) }, isAvailable: true }, select: { id: true, name: true } }); const available = new Set(products.map((p) => p.id)); return NextResponse.json({ items: order.items.filter((i) => i.productId && available.has(i.productId)).map((i) => ({ productId: i.productId, quantity: i.quantity, productName: i.productName })), skipped: order.items.filter((i) => !i.productId || !available.has(i.productId)).map((i) => i.productName) }); }
+import { getProducts } from "@/lib/catalog";
+import { prisma } from "@/lib/prisma";
+import { savedWeight } from "@/lib/weight";
+
+export async function GET(request: Request) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "Требуется вход" }, { status: 401 });
+  const id = new URL(request.url).searchParams.get("orderId");
+  if (!id) return NextResponse.json({ error: "Не указан заказ" }, { status: 400 });
+  const order = await prisma.order.findFirst({ where: { id, userId: user.id }, include: { items: true } });
+  if (!order) return NextResponse.json({ error: "Заказ не найден" }, { status: 404 });
+  const products = await getProducts(order.items.flatMap((i) => (i.productId ? [i.productId] : [])));
+  const items = order.items.flatMap((item) => {
+    const product = products.find((p) => p.id === item.productId);
+    const weightKg = savedWeight(item);
+    return product?.isAvailable && weightKg ? [{ product, weightKg }] : [];
+  });
+  return NextResponse.json({ items, skipped: order.items.length - items.length });
+}

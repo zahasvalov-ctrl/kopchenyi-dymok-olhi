@@ -3,7 +3,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --ink: #1c1917; --paper: #faf7f2; --ember: #b45309; }
+:root { --ink: #1c1917; --paper: #faf7f2; --ember: #b45309; --font-manrope: 'Manrope'; --font-cormorant: 'Cormorant Garamond'; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-manrope), Arial, sans-serif; }
@@ -16,7 +16,9 @@ button { cursor: pointer; }
 .field:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,.13); }
 .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: #b45309; color: white; font-weight: 800; padding: 13px 22px; transition: .2s; }
 .btn-primary:hover { background: #92400e; transform: translateY(-1px); }
-.btn-primary:disabled { opacity: .6; cursor: wait; transform: none; }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+button:focus-visible, a:focus-visible { outline: 3px solid #d97706; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .btn-dark { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; background: #1c1917; color: white; font-weight: 800; padding: 13px 22px; }
 .btn-light { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #d9cbbb; border-radius: 999px; background: #fffdf9; color: #29231f; font-weight: 700; padding: 12px 18px; }
 .eyebrow { text-transform: uppercase; letter-spacing: .18em; font-size: 11px; color: #b45309; font-weight: 800; }

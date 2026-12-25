@@ -5,5 +5,35 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CartProvider } from "@/components/cart/CartProvider";
 
-export const metadata: Metadata = { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"), title: { default: "Копченый Дымок Ольхи — копчёности ручной работы", template: "%s | Копченый Дымок Ольхи" }, description: "Натуральные копчёности на ольховой щепе: мясо, рыба, сыры, колбасы и подарочные наборы.", openGraph: { title: "Копченый Дымок Ольхи", description: "Натуральное копчение на ольховой щепе. Свежие партии с душой.", type: "website", locale: "ru_RU", siteName: "Копченый Дымок Ольхи" }, icons: { icon: "/favicon.svg" }, robots: { index: true, follow: true } };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ru"><body><CartProvider><SiteHeader /><main>{children}</main><SiteFooter /><Toaster position="top-right" richColors closeButton /></CartProvider></body></html>; }
+const title = "Копченый Дымок Ольхи — Натуральное копчение с 2018 года";
+const description = "Натуральное копчение с 2018 года. Коптим мясо, рыбу и колбасы на ольховой щепе. Готовим небольшими партиями под заказ, без жидкого дыма.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  title: { default: title, template: "%s | Копченый Дымок Ольхи" },
+  description,
+  openGraph: {
+    title,
+    description,
+    type: "website",
+    locale: "ru_RU",
+    siteName: "Копченый Дымок Ольхи",
+  },
+  icons: { icon: "/favicon.svg" },
+  robots: { index: true, follow: true },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="ru" className="scroll-pt-32">
+      <body>
+        <CartProvider>
+          <SiteHeader />
+          <main>{children}</main>
+          <SiteFooter />
+          <Toaster position="top-right" richColors closeButton />
+        </CartProvider>
+      </body>
+    </html>
+  );
+}
