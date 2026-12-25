@@ -2,6 +2,7 @@ import { ArrowDown, Clock3, Leaf, PackageCheck, Sparkles } from "lucide-react";
 import { Catalog } from "@/components/Catalog";
 import { ContactLinks } from "@/components/ContactLinks";
 import { getCatalog } from "@/lib/catalog";
+import { productImage } from "@/lib/assortment";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,10 @@ export default async function HomePage() {
           </div>
           <div className="relative mx-auto w-full max-w-[600px] px-3 lg:max-w-[480px]">
             <div className="absolute inset-x-0 -inset-y-3 rounded-[2.75rem] border border-amber/30" />
-            <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-stone-800 bg-[url('/ribs.webp')] bg-cover bg-center shadow-2xl lg:aspect-[4/5]">
+            <div
+              className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-stone-800 bg-cover bg-center shadow-2xl lg:aspect-[4/5]"
+              style={{ backgroundImage: `url('${productImage("/ribs.webp")}')` }}
+            >
               <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
               <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-parchment px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-ink">
                 <Leaf size={17} className="text-ember" aria-hidden="true" /> Только ольха
@@ -83,7 +87,34 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <Catalog initialProducts={products} initialCategories={categories} />
+      <Catalog
+        initialProducts={products.map(
+          ({
+            id,
+            name,
+            price,
+            description,
+            composition,
+            imageUrl,
+            isFeatured,
+            isAvailable,
+            unit,
+            category,
+          }) => ({
+            id,
+            name,
+            price,
+            description,
+            composition,
+            imageUrl,
+            isFeatured,
+            isAvailable,
+            unit,
+            category: { name: category.name, slug: category.slug },
+          }),
+        )}
+        initialCategories={categories.map(({ name, slug }) => ({ name, slug }))}
+      />
 
       <section
         id="about"

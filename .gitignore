@@ -6,6 +6,7 @@ node_modules
 *.tsbuildinfo
 .vercel
 *.log
+deploy-package.zip
 
 # local uploads are only a development fallback
 public/uploads

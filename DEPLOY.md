@@ -42,6 +42,8 @@
 
 ## 4. GitHub и Vercel
 
+На production-домене `https://dymokolhi.ru` используется `assetPrefix` из `next.config.ts`: скрипты, стили и четыре демонстрационных изображения загружаются с публичного адреса этого же проекта `kopchenyi-dymok-olhi-vercel-2026.vercel.app`. При переносе проекта измените адрес или задайте пустой `assetOrigin`. Запросы к API и авторизация остаются на основном домене.
+
 Для `dymokolhi.ru` Vercel собирает ветку `main` репозитория `zahasvalov-ctrl/kopchenyi-dymok-olhi-vercel-2026`. Изменения в `zahasvalov-ctrl/kopchenyi-dymok-olhi` сами по себе на сайт не попадают. Сверяйте коммит в Deployments после публикации. Для коммерческой эксплуатации нужен подходящий тариф: Hobby предназначен для личных или некоммерческих проектов.
 
 1. Создайте пустой репозиторий на GitHub.

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
 import { ContactLinks } from "./ContactLinks";

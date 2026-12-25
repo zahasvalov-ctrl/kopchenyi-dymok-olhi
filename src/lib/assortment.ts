@@ -10,7 +10,10 @@ const photos = new Map([
 
 export function productImage(url?: string | null) {
   const id = url?.match(/^https:\/\/images\.unsplash\.com\/photo-([^?]+)/)?.[1];
-  return (id && photos.get(id)) || url || null;
+  const file = (id && photos.get(id)) || url;
+  if (file && [...photos.values()].includes(file))
+    return `${process.env.NEXT_PUBLIC_ASSET_ORIGIN || ""}${file}`;
+  return file || null;
 }
 
 // Existing rows may still use the original price units. Never infer the

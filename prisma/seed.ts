@@ -1,10 +1,7 @@
 import { PrismaClient, UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { productImage } from "../src/lib/assortment";
 
 const prisma = new PrismaClient();
-
-const image = (seed: string) => productImage(`https://images.unsplash.com/photo-${seed}`);
 
 async function main() {
   const phone = (process.env.ADMIN_PHONE || "").replace(/\D/g, "").replace(/^8/, "7");
@@ -44,7 +41,7 @@ async function main() {
       isFeatured: true,
       description: "Нежная свиная грудинка с румяной корочкой и пряным ароматом ольхового дыма.",
       composition: "Свинина, соль, специи. Ольховая щепа. Хранить 7 суток при +2…+6 °C.",
-      imageUrl: image("1604908176997-125f25cc6f3d"),
+      imageUrl: "/brisket.webp",
     },
     {
       name: "Скумбрия горячего копчения",
@@ -55,7 +52,7 @@ async function main() {
       isFeatured: true,
       description: "Сочная скумбрия с чистым вкусом моря, приготовленная в день отправки.",
       composition: "Скумбрия, соль. Ольховая щепа. Хранить 5 суток при +2…+6 °C.",
-      imageUrl: image("1534766557711-1c99c6f0b6c7"),
+      imageUrl: "/mackerel.webp",
     },
     {
       name: "Форель слабого копчения",
@@ -66,7 +63,7 @@ async function main() {
       isFeatured: false,
       description: "Розовая форель с деликатным дымным ароматом — для завтрака и праздничной нарезки.",
       composition: "Форель, соль, сахар. Ольховая щепа. Хранить 5 суток при +2…+6 °C.",
-      imageUrl: image("1544943910-4c1a44e6c8f8"),
+      imageUrl: "/trout.webp",
     },
     {
       name: "Ребрышки свиные BBQ",
@@ -77,7 +74,7 @@ async function main() {
       isFeatured: false,
       description: "Мясистые рёбрышки с домашней глазировкой и мягким ароматом кострового дыма.",
       composition: "Свинина, соль, перец, соус BBQ. Ольховая щепа.",
-      imageUrl: image("1544025162-d76694265947"),
+      imageUrl: "/ribs.webp",
     },
   ];
   for (const product of products)
