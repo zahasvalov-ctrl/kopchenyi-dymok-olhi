@@ -34,6 +34,11 @@ export function Catalog({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("popular");
+  const { setCatalog } = useCart();
+  useEffect(() => {
+    setCatalog(initialProducts);
+    return () => setCatalog(null);
+  }, [initialProducts, setCatalog]);
 
   const categories = initialCategories.filter((c) => initialProducts.some((p) => p.category.slug === c.slug));
   const products = useMemo(() => {

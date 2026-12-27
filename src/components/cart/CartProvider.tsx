@@ -29,6 +29,7 @@ export type CartProduct = {
 export type CartItem = CartProduct & { weightKg: number };
 
 type Cart = {
+  setCatalog: (products: CartProduct[] | null) => void;
   items: CartItem[];
   count: number;
   total: number;
@@ -92,6 +93,7 @@ function orderLine(item: CartItem) {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [pageProducts, setCatalog] = useState<CartProduct[] | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [items, setItems] = useState<CartItem[]>([]);
   const [restore, setRestore] = useState<"checking" | "failed" | "ready">("checking");
@@ -110,11 +112,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const controller = new AbortController();
+    // Give the catalog a render to register its server-rendered products.
+    // Profile and admin pages still need a separate catalog request.
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setRestore("failed");
+    }, 12000);
     async function restoreItems() {
       try {
-        const response = await fetch("/api/products", { cache: "no-store", signal: controller.signal });
-        if (!response.ok) throw new Error();
-        const { products }: { products: CartProduct[] } = await response.json();
+        let products = pageProducts;
+        if (!products) {
+          const response = await fetch("/api/products", { cache: "no-store", signal: controller.signal });
+          if (!response.ok) throw new Error();
+          const result: { products: CartProduct[] } = await response.json();
+          products = result.products;
+        }
         if (controller.signal.aborted) return;
         const catalog = new Map(products.map((p) => [p.id, p]));
         const merged = new Map(current.current.map((item) => [item.id, item]));
@@ -138,11 +150,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (skipped) toast.warning("Часть товаров не восстановлена. Проверьте состав корзины.");
       } catch {
         if (!controller.signal.aborted) setRestore("failed");
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
-    void restoreItems();
-    return () => controller.abort();
-  }, [restore]);
+    const start = window.setTimeout(restoreItems, pageProducts ? 0 : 150);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [restore, pageProducts]);
 
   useEffect(() => {
     if (restore !== "ready") return;
@@ -177,6 +195,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }
 
   const cart: Cart = {
+    setCatalog,
     items,
     count: items.length,
     total: orderTotal(items.map(orderLine)),
