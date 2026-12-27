@@ -39,7 +39,7 @@ export function SiteFooter() {
       </div>
       <div className="container-wide mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-700 pt-6 text-xs text-stone-400">
         <p>© {new Date().getFullYear()} Копченый Дымок Ольхи. Все права защищены.</p>
-        <Link href="/profile" className="hover:text-orange-300">
+        <Link href="/profile" prefetch={false} className="hover:text-orange-300">
           Вход для администратора
         </Link>
         <details className="w-full leading-6 [&_a]:underline">

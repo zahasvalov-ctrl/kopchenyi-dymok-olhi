@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { removeProductImage, uploadProductImage } from "@/lib/storage";
@@ -60,6 +61,7 @@ export async function POST(request: Request) {
         isFeatured: String(form.get("isFeatured")) === "true",
       },
     });
+    revalidatePath("/");
     return NextResponse.json({ product });
   } catch (error) {
     return NextResponse.json(
@@ -93,6 +95,7 @@ export async function PATCH(request: Request) {
         ...(newImage ? { imageUrl: newImage } : {}),
       },
     });
+    revalidatePath("/");
     if (newImage && newImage !== old.imageUrl) await removeProductImage(old.imageUrl);
     return NextResponse.json({ product });
   } catch (error) {
@@ -108,6 +111,7 @@ export async function DELETE(request: Request) {
     const id = new URL(request.url).searchParams.get("id");
     if (!id) throw new Error("Не указан товар");
     const product = await prisma.product.delete({ where: { id } });
+    revalidatePath("/");
     await removeProductImage(product.imageUrl);
     return NextResponse.json({ ok: true });
   } catch (error) {

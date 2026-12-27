@@ -89,6 +89,7 @@ export function SiteHeader() {
         <div className="ml-auto flex shrink-0 items-center sm:gap-2 lg:ml-0">
           <Link
             href={user ? "/profile" : "/profile?auth=login"}
+            prefetch={false}
             aria-label={user ? "Личный кабинет" : "Войти"}
             onClick={() => setOpen(false)}
             className="flex size-9 items-center justify-center gap-2 rounded-full text-sm font-bold hover:bg-white min-[360px]:size-10 sm:h-11 sm:w-auto sm:px-3"
